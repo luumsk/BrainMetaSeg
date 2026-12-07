@@ -1,0 +1,102 @@
+% cfig.sty -- shared TikZ style for teaser and method figures.
+% Copy this file next to the figures (or the paper) so every figure uses the same look.
+% Colours use \providecolor: define cfOurs etc. BEFORE loading this package to
+% match an existing paper palette (e.g. \colorlet{cfOurs}{cgblue}).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cfig}[2026/12/03 concept-figure styles]
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{pifont}   % \ding check/cross marks, always on arXiv
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric,
+  shapes.callouts,shapes.misc,shapes.multipart,decorations.pathreplacing,shadows}
+
+% ---------- semantic palette (Okabe-Ito based: colour-blind safe) ----------
+% Use ROLES, not hues: ours / baseline / good / bad / accent / neutral.
+\providecolor{cfOurs}{HTML}{0072B2}      % the proposed method, the novel part
+\providecolor{cfBase}{HTML}{7F7F7F}      % baselines / prior work (deliberately quiet)
+\providecolor{cfGood}{HTML}{009E73}      % correct outcome
+\providecolor{cfBad}{HTML}{D55E00}       % failure, attack, error
+\providecolor{cfAccent}{HTML}{E69F00}    % ONE highlight: the key insight / zoom target
+\providecolor{cfAlt}{HTML}{CC79A7}       % a 4th role only if truly needed (e.g. training-only)
+\providecolor{cfInk}{HTML}{1A1A1A}       % main text
+\providecolor{cfMuted}{HTML}{6B6B6B}     % secondary text, annotations
+\providecolor{cfLine}{HTML}{9A9A9A}      % neutral strokes
+\providecolor{cfPanel}{HTML}{F4F5F7}     % panel / group background
+
+% ---------- text hierarchy: at most these three levels in one figure ----------
+\newcommand{\cfTitleFont}{\sffamily\small\bfseries}
+\newcommand{\cfLabelFont}{\sffamily\small}
+\newcommand{\cfNoteFont}{\sffamily\footnotesize}
+\newcommand{\cfCodeFont}{\ttfamily\footnotesize}
+
+% ---------- inline helpers ----------
+\newcommand{\cfcheck}{{\color{cfGood}\ding{51}}}
+\newcommand{\cfcross}{{\color{cfBad}\ding{55}}}
+% highlight a span inside example text (e.g. the token that matters)
+\newcommand{\cfhl}[2][cfAccent]{\tikz[baseline=(h.base)]\node[inner sep=1pt,
+  fill=#1!25, rounded corners=1pt](h){\strut #2};}
+\newcommand{\cfbad}[1]{\cfhl[cfBad]{#1}}
+\newcommand{\cfgood}[1]{\cfhl[cfGood]{#1}}
+% placeholder for an unmeasured number: renders as a loud red box so it can
+% never be mistaken for a result. render.py fails the QA while one is present.
+\newcommand{\cfTBD}[1][]{{\sffamily\bfseries\color{red}\fbox{TBD#1}}}
+% marks illustrative template data; render.py fails while it is present
+\newcommand{\cfDEMO}{{\sffamily\scriptsize\bfseries\color{red}DEMO\,DATA}}
+% inline numbered badge for reading order: \cfstepnum{1} Problem
+\newcommand{\cfstepnum}[2][cf/step]{\tikz[baseline=(s.base)]\node[#1](s){#2};}
+% legend swatch: \cfswatch{cf/ours} learned \quad \cfswatch{cf/fixed} fixed
+\newcommand{\cfswatch}[1]{\tikz[baseline={([yshift=0.15ex]s.south)}]\node[#1,
+  minimum width=4.2mm, minimum height=2.2mm, inner sep=0pt](s){};}
+
+\pgfdeclarelayer{cfback}
+\pgfsetlayers{cfback,main}
+
+\tikzset{
+  cf/figure/.style={font=\cfLabelFont, text=cfInk, line width=0.8pt,
+    >={Stealth[length=2.4mm,width=1.8mm]}, node distance=5mm and 7mm},
+  % --- boxes by role ---
+  cf/box/.style={draw=cfLine, fill=white, rounded corners=2.5pt, align=center,
+    inner xsep=4pt, inner ysep=3pt, minimum height=7mm, font=\cfLabelFont},
+  cf/ours/.style={cf/box, draw=cfOurs, fill=cfOurs!9, line width=1.1pt},
+  cf/ours strong/.style={cf/box, draw=cfOurs, fill=cfOurs, text=white, line width=1.1pt, font=\cfLabelFont\bfseries},
+  cf/base/.style={cf/box, draw=cfBase, fill=cfBase!8},
+  cf/fixed/.style={cf/box, draw=cfLine, fill=cfPanel},
+  cf/good/.style={cf/box, draw=cfGood, fill=cfGood!10},
+  cf/bad/.style={cf/box, draw=cfBad, fill=cfBad!9},
+  cf/accent/.style={cf/box, draw=cfAccent, fill=cfAccent!14, line width=1.1pt},
+  cf/alt/.style={cf/box, draw=cfAlt, fill=cfAlt!10},
+  cf/dashed/.style={dash pattern=on 3pt off 2pt},
+  % --- content cards: real example text (prompts, messages, data rows) ---
+  cf/card/.style={cf/box, align=left, font=\cfCodeFont, text width=#1,
+    inner xsep=5pt, inner ysep=4pt, fill=white, draw=cfLine},
+  cf/card/.default=38mm,
+  cf/bubble/.style={rectangle callout, rounded corners=3pt, draw=cfLine, fill=white,
+    align=left, font=\cfNoteFont, inner sep=4pt, text width=#1},
+  cf/bubble/.default=34mm,
+  % --- small elements ---
+  cf/step/.style={circle, fill=cfInk, text=white, font=\sffamily\footnotesize\bfseries,
+    inner sep=0pt, minimum size=4.2mm},
+  cf/step ours/.style={cf/step, fill=cfOurs},
+  cf/agent/.style={circle, draw=cfInk, fill=white, line width=0.9pt, minimum size=7mm,
+    inner sep=0pt, font=\sffamily\footnotesize\bfseries},
+  cf/icon/.style={inner sep=0pt, font=\large, text=cfMuted},
+  cf/tag/.style={rounded corners=1.5pt, inner xsep=3pt, inner ysep=1.5pt,
+    font=\sffamily\footnotesize\bfseries, fill=#1, text=white},
+  cf/tag/.default=cfInk,
+  % --- text-only ---
+  cf/title/.style={font=\cfTitleFont, text=cfInk, inner sep=1pt},
+  cf/note/.style={font=\cfNoteFont, text=cfMuted, align=center, inner sep=1pt},
+  cf/edge label/.style={font=\cfNoteFont, text=cfMuted, inner sep=1.5pt, fill=white},
+  % --- arrows ---
+  cf/flow/.style={->, draw=cfLine, line width=0.9pt},
+  cf/flow ours/.style={->, draw=cfOurs, line width=1.3pt},
+  cf/flow bad/.style={->, draw=cfBad, line width=1.0pt, cf/dashed},
+  cf/flow good/.style={->, draw=cfGood, line width=1.1pt},
+  cf/feedback/.style={->, draw=cfMuted, line width=0.9pt, cf/dashed, rounded corners=4pt},
+  % --- grouping: \begin{pgfonlayer}{cfback}\node[cf/group, fit=(a)(b)]{};\end{pgfonlayer}
+  cf/group/.style={draw=none, fill=cfPanel, rounded corners=4pt, inner sep=3mm},
+  cf/group ours/.style={draw=cfOurs!45, fill=cfOurs!4, rounded corners=4pt, inner sep=3mm, line width=0.8pt},
+  cf/group outline/.style={draw=cfLine, cf/dashed, rounded corners=4pt, inner sep=3mm, line width=0.6pt},
+  cf/zoom/.style={draw=cfAccent, line width=0.8pt, cf/dashed},
+}
+\endinput

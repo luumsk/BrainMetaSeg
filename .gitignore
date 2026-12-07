@@ -167,3 +167,5 @@ nifti_native/
 data_to_check/
 templates/
 nnunetv2/
+# figure render scratch
+img/teaser/_cfig/

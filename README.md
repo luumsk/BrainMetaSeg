@@ -1,44 +1,28 @@
-# BrainMetaSeg: Transfer Learning Approaches for Brain Metastases Screenings
+# Transfer Learning Approaches for Brain Metastases Screenings
 
-[![Paper](https://img.shields.io/badge/Biomedicines-10.3390%2Fbiomedicines12112561-blue.svg)](https://doi.org/10.3390/biomedicines12112561)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Biomedicines-2024](https://img.shields.io/badge/Biomedicines-2024-blue)](https://doi.org/10.3390/biomedicines12112561)
+[![DOI](https://img.shields.io/badge/DOI-10.3390%2Fbiomedicines12112561-blue)](https://doi.org/10.3390/biomedicines12112561)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+![Python 3.10](https://img.shields.io/badge/Python-3.10-3776AB)
 
-Official code for our study on transfer learning for brain metastasis segmentation in MRI.
-Segmentation models are pretrained on a large public multi-institutional dataset
-(BraTS Metastasis 2024) and fine-tuned on a small clinical dataset (Siberian Brain Tumor, SBT).
-They are compared with the same models trained from scratch on the clinical data.
+Code for training nnU-Net models on brain metastasis MRI: pretrained on public BraTS Metastasis 2024 scans, then fine-tuned on a small clinical dataset, and compared with the same models trained from scratch.
 
-> Minh Sao Khue Luu, Bair N. Tuchinov, Victor Suvorov, Roman M. Kenzhin, Evgeniya V. Amelina, Andrey Yu. Letyagin.
-> *Transfer Learning Approaches for Brain Metastases Screenings.*
-> Biomedicines, 12(11):2561, 2024.
-> [[paper]](https://www.mdpi.com/2227-9059/12/11/2561)
+<p align="center">
+  <img src="img/teaser/fig_teaser.png" width="100%" alt="Three panels: 652 public scans against 26 local scans; each model is either pretrained on the public scans and fine-tuned on the local ones, or trained from scratch on the local ones; the fine-tuned models detect more tumor-core lesions, mostly the small ones.">
+</p>
 
-## Overview
+**Pretraining on 652 public scans helps models trained on only 26 local scans find more lesions, mostly small ones.**
+Panel 3: share of tumor-core lesions detected in 10 held-out local patients, pooled over three model configurations (blue: fine-tuned, grey: from scratch).
 
-Three configurations are trained within the [nnU-Net](https://github.com/MIC-DKFZ/nnUNet)
-framework (`3d_fullres`) on the three nested BraTS regions: enhancing tumor (ET),
-tumor core (TC) and whole tumor (WT).
+## Main findings
 
-| Configuration | Trainer | Architecture | Loss | Optimizer |
-| --- | --- | --- | --- | --- |
-| Default | `nnUNetTrainer_DefaultLoss` | nnU-Net U-Net, deep supervision | Dice + BCE | SGD (Nesterov, momentum 0.99), lr 1e-2, poly decay |
-| TverskyBCE | `nnUNetTrainer_TverskyBCE` | nnU-Net U-Net, deep supervision | Tversky (α = 0.3, β = 0.7) + BCE weighted ×11 on tumor voxels | SGD, lr 1e-2, poly decay |
-| SegResNet | `nnUNetTrainerSegResNet` | MONAI SegResNet (32 filters, blocks (1, 2, 2, 4)), no deep supervision | Dice + BCE | Adam, lr 1e-4, weight decay 1e-5, grad clip 12 |
+- **Pretraining on public data helps when local data is scarce.** Fine-tuned models beat the same models trained from scratch in most test patients and on most metrics. The gains are small, but they mostly point the same way across the three configurations.
+- **The gain comes from detection, not from better outlines.** Large lesions are found either way. Pretrained models find more of the small tumor-core lesions that scratch-trained models miss. Missing a lesion also inflates the boundary distance (HD95), which is where fine-tuning helps most.
+- **Edema does not benefit.** The whole-tumor region, which is dominated by edema, is segmented about equally well with or without pretraining.
+- **Small, scattered metastases are still missed.** In an expert review, fine-tuned models missed some small lesions even in cases with high overlap scores, so a high Dice does not mean a complete screening.
 
-**Training protocol**
-
-1. Pretrain each configuration on 652 BraTS Metastasis 2024 training cases with 5-fold cross-validation (200 epochs).
-2. Fine-tune from the pretrained weights on 26 SBT training cases (100 epochs).
-3. Train the same configuration from random initialization on the same 26 SBT cases (100 epochs).
-4. Evaluate the fold ensemble of each model on 10 held-out SBT test cases.
-
-The `nnUNetTrainerSegResNet_2xFeat*` trainers are wider and deeper SegResNet variants.
-They were not used in the paper.
-
-## Results
-
-The 10 SBT test cases, averaged over the three configurations for each case (mean ± std).
-P-values are from a one-sided paired Wilcoxon signed-rank test with Holm correction over the nine comparisons.
+<details>
+<summary>Scores on the 10 local test patients (mean ± std over patients, three configurations averaged)</summary>
 
 | Metric | Region | Fine-tuned | Scratch | FT better | p (Holm) |
 | --- | --- | --- | --- | --- | --- |
@@ -52,179 +36,101 @@ P-values are from a one-sided paired Wilcoxon signed-rank test with Holm correct
 | | TC | 0.919 ± 0.106 | 0.903 ± 0.111 | 9/10 | **0.039** |
 | | WT | 0.881 ± 0.071 | 0.874 ± 0.077 | 7/10 | 0.290 |
 
-- The gains from fine-tuning are small but consistent in direction. Fine-tuning gave no clear benefit for the WT.
-- The benefit was largest for TverskyBCE: fine-tuning increased TC DSC in all ten test cases (0.942 → 0.955).
-- Most of the gain comes from detection. Over the three configurations, fine-tuned models detected 88 of 99 TC lesions, against 78 for scratch-trained models (lesions ≥ 20 mm³, 26-connectivity).
-- In an expert review, both fine-tuned models still missed small, scattered metastases, even in cases with high scores.
+One-sided paired Wilcoxon signed-rank test, Holm-corrected over the nine comparisons. Tumor-core lesions (≥ 20 mm³) detected: 88 of 99 fine-tuned vs 78 scratch (patient-level bootstrap 95% CI of the difference: 0 to +24; the gain comes from 2 of the 10 patients).
+These numbers come from a later re-evaluation, also reported in the author's dissertation; the paper reports the original evaluation, where the gain was not statistically significant.
 
-These numbers come from the re-evaluation in [`scores/*_2026-09-29.csv`](scores/) and
-[`utils/statistical_tests_2026-09-29.py`](utils/statistical_tests_2026-09-29.py). They are the numbers reported in the
-author's dissertation. The paper reports the original evaluation, in which the improvement from fine-tuning was not statistically significant.
+</details>
+
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| [`trainers/`](trainers/) | Custom nnU-Net trainers (three configurations) |
+| [`meta24_compute_metrics.py`](meta24_compute_metrics.py) | DSC, HD95, sensitivity for ET/TC/WT |
+| [`scores/`](scores/) | Per-patient test scores and test results |
+| [`utils/`](utils/README.md) | Statistical tests, longitudinal tracking tools |
+| [`notebooks/`](notebooks/) | Result analysis from the paper |
+| [`scripts/`](scripts/) | nnU-Net path setup, wrapper scripts |
+| [`img/`](img/) | Teaser source (TikZ) and figures |
+
+## Data
+
+The datasets are not redistributed.
+**BraTS Metastasis 2024** (nnU-Net dataset ID `111`) is available from the [BraTS 2024 challenge](https://www.synapse.org/brats2024).
+**SBT** (Siberian Brain Tumor, ID `222`) is a private clinical dataset from the Federal Neurosurgical Center, Novosibirsk, and cannot be shared.
+
+Both need T1W, T1C, T2W and FLAIR in the [nnU-Net raw format](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/dataset_format.md), with labels 1 = necrotic/non-enhancing core, 2 = edema, 3 = enhancing tumor, and the ET, TC and WT regions defined in `dataset.json` ([region-based training](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/region_based_training.md)).
+[`scripts/setvars.sh`](scripts/setvars.sh) sets `nnUNet_raw`, `nnUNet_preprocessed` and `nnUNet_results`.
 
 ## Installation
 
 Tested with Python 3.10, PyTorch 2.0.1 and MONAI 1.3.0.
 
 ```bash
-# 1. Clone this repository and install its dependencies
-git clone https://github.com/luumsk/BrainMetaSeg.git
-cd BrainMetaSeg
+git clone https://github.com/luumsk/BrainMetaSeg.git && cd BrainMetaSeg
+pip install torch==2.0.1 torchvision==0.15.2 --index-url https://download.pytorch.org/whl/cu118  # CUDA 11.8 build
 pip install -r requirements.txt
 
-# 2. Install nnU-Net v2 from source, next to this repository
+# nnU-Net v2 from source, next to this repository, with the custom trainers
 git clone https://github.com/MIC-DKFZ/nnUNet.git ../nnUNet
 pip install -e ../nnUNet
-
-# 3. Copy the custom trainers into nnU-Net
 cp trainers/*.py ../nnUNet/nnunetv2/training/nnUNetTrainer/
 
-# 4. Set the nnU-Net data paths (edit the file first)
-source scripts/setvars.sh
+source scripts/setvars.sh  # edit the data paths first
 ```
 
-For a CUDA build of PyTorch, install it before step 1, for example:
+## Reproducing the results
+
+| Configuration | Trainer | Network | Loss |
+| --- | --- | --- | --- |
+| Default | `nnUNetTrainer_DefaultLoss` | nnU-Net U-Net | Dice + BCE |
+| TverskyBCE | `nnUNetTrainer_TverskyBCE` | nnU-Net U-Net | Tversky (α 0.3, β 0.7) + weighted BCE |
+| SegResNet | `nnUNetTrainerSegResNet` | MONAI SegResNet | Dice + BCE |
+
+All use `3d_fullres` and 5-fold cross-validation. The `nnUNetTrainerSegResNet_2xFeat*` trainers are not used in the paper.
 
 ```bash
-pip install torch==2.0.1 torchvision==0.15.2 --index-url https://download.pytorch.org/whl/cu118
-```
+# 1. Plan and preprocess both datasets (BraTS = 111, SBT = 222)
+nnUNetv2_plan_and_preprocess -d 111 222 --verify_dataset_integrity
+#    Fine-tuning needs both datasets to share one plan, see
+#    https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/pretraining_and_finetuning.md
 
-## Data
+# 2. Pretrain on BraTS, folds 0-4 (set self.num_epochs = 200 in the trainer; default is 100)
+nnUNetv2_train 111 3d_fullres FOLD -tr TRAINER
 
-- **BraTS Metastasis 2024**: available from the [ASNR-MICCAI BraTS 2024 challenge](https://www.synapse.org/brats2024). We use dataset ID `111`.
-- **SBT**: a private clinical dataset from the Federal Neurosurgical Center, Novosibirsk. It contains patient data and is not publicly available. We use dataset ID `222`.
+# 3. Fine-tune on SBT from the pretrained weights (100 epochs)
+nnUNetv2_train 222 3d_fullres FOLD -tr TRAINER -pretrained_weights /path/to/checkpoint_final.pth
 
-Both datasets need the four sequences (T1W, T1C, T2W, FLAIR) in the
-[nnU-Net raw format](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/dataset_format.md).
-They use labels 1 = necrotic / non-enhancing core, 2 = edema and 3 = enhancing tumor.
-Define the ET, TC and WT regions in `dataset.json`
-([region-based training](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/region_based_training.md)).
+# 4. Train the same configuration from scratch on SBT (100 epochs)
+nnUNetv2_train 222 3d_fullres FOLD -tr TRAINER
 
-## Usage
+# 5. Predict the 10 SBT test cases with the 5-fold ensemble
+nnUNetv2_predict -i /path/to/imagesTs -o /path/to/predictions -d 222 -c 3d_fullres -f 0 1 2 3 4 -tr TRAINER
 
-### Preprocessing
+# 6. Score the predictions (prediction and reference must share a filename)
+python meta24_compute_metrics.py --pr /path/to/predictions --gt /path/to/labelsTs --out scores.csv
 
-```bash
-nnUNetv2_plan_and_preprocess -d DATASET_ID --verify_dataset_integrity
-```
-
-### Training
-
-The trainers set `num_epochs = 100`. For BraTS pretraining we used 200 epochs, so change `self.num_epochs` in the trainer before you pretrain.
-
-```bash
-# From scratch (or pretraining on BraTS)
-nnUNetv2_train DATASET_ID 3d_fullres FOLD -tr TRAINER_NAME
-
-# Fine-tuning from pretrained weights
-nnUNetv2_train DATASET_ID 3d_fullres FOLD -tr TRAINER_NAME -pretrained_weights /path/to/checkpoint_final.pth
-```
-
-nnU-Net requires the source and target datasets to share the same plans before fine-tuning. See
-[pretraining and fine-tuning](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/pretraining_and_finetuning.md).
-
-### Pretrained weights
-
-Pretrained weights: TBA.
-
-### Inference
-
-Put the trained models in `$nnUNet_results` and predict with the fold ensemble:
-
-```bash
-nnUNetv2_predict \
-    -i /path/to/input_images \
-    -o /path/to/predictions \
-    -d DATASET_ID \
-    -c 3d_fullres \
-    -f 0 1 2 3 4 \
-    -tr TRAINER_NAME
-```
-
-### Evaluation
-
-This script computes DSC, HD95, sensitivity and specificity for ET, TC and WT. A prediction and its ground truth must have the same filename.
-
-```bash
-python meta24_compute_metrics.py --pr /path/to/predictions --gt /path/to/ground_truth --out scores.csv
-```
-
-To run the paired statistical tests on the per-case scores in `scores/`:
-
-```bash
+# 7. Paired tests on the per-patient scores
 python utils/statistical_tests_2026-09-29.py --scores-dir scores --suffix _2026-09-29
+
+# 8. Lesion detection counts and bootstrap (set the data paths at the top of the script)
+python utils/lesion_detection_bootstrap.py
 ```
 
-### Additional utilities
-
-These tools are for longitudinal analysis of binary tumor masks. They are not part of the paper.
-
-| Script | Wrapper | Purpose |
+| Result | Script | Output |
 | --- | --- | --- |
-| [`utils/check_tumor_data.py`](utils/check_tumor_data.py) | `scripts/run_check_tumor_data.sh` | Data-quality report for dated masks (shapes, registration, labels, gaps between visits) |
-| [`utils/tumor_tracking.py`](utils/tumor_tracking.py) | `scripts/run_tumor_tracking.sh` | Matches tumor instances across timepoints and tracks their volume |
-| [`utils/plot_tumor_volume.py`](utils/plot_tumor_volume.py) | — | Volume-over-time plots with nadir and progression threshold |
-| [`utils/compute_seg_metrics.py`](utils/compute_seg_metrics.py) | `scripts/run_compute_seg_metrics.sh` | Binary Dice, HD95, volume and instance counts |
+| Per-patient DSC, HD95, sensitivity | `meta24_compute_metrics.py` | [`scores/scores_*_2026-09-29.csv`](scores/) |
+| Scores table and p-values | `utils/statistical_tests_2026-09-29.py` | [`scores/statistical_tests_2026-09-29.csv`](scores/statistical_tests_2026-09-29.csv) |
+| Lesions detected, bootstrap CI | `utils/lesion_detection_bootstrap.py` | printed to the console |
+| Results of the original paper | [`notebooks/`](notebooks/) | [`scores/scores_*.csv`](scores/) |
+| Teaser figure | [`img/teaser/build_teaser.sh`](img/teaser/build_teaser.sh) | `img/teaser/fig_teaser.{pdf,svg,png}` |
 
-## Longitudinal tumor tracking
-
-[`utils/tumor_tracking.py`](utils/tumor_tracking.py) follows each tumor of one patient across follow-up scans and
-measures its volume at every visit. [`utils/plot_tumor_volume.py`](utils/plot_tumor_volume.py) plots the result.
-Both are standalone: they need only `nibabel`, `numpy`, `pandas`, `scipy` and `matplotlib`, not nnU-Net.
-
-**Input.** One folder per patient with one binary mask per scan date (for example the segmentations from this model).
-The date is read from the filename (`YYYY-MM` or `YYYY_MM` before `.nii.gz`, for example `tumor_2021-04.nii.gz`).
-Change `--filename-pattern` if your files are named differently.
-
-**Method**
-
-1. **Instances.** Each mask is split into connected components (26-connectivity by default).
-   Components smaller than `--min-volume-mm3` (default 20 mm³) are removed as noise.
-   Volume is computed from each file's own voxel spacing, so the timepoints do not need to share a grid.
-2. **Matching.** Instances at consecutive timepoints are matched with the Hungarian algorithm on a cost
-   that favors, in order of weight, voxel overlap, Dice, and short centroid and surface distances.
-   A pair is a candidate only if the instances overlap or their centroids are within
-   `--match-centroid-threshold-mm` (default 10 mm).
-   If two timepoints are not on the same grid (different shape or affine), the matching falls back to the
-   volume rank, which is less reliable. Co-register the scans first when possible.
-3. **Tracks.** Matched instances share a `tumor_id`. An unmatched instance starts a new track, and a track
-   ends at the first visit where it is not matched (gaps are not bridged).
-   Tracks seen at only one timepoint are flagged in `is_single_timepoint_track`. Remove them with `--drop-single-timepoint-tracks`.
-4. **Response plot.** For each track, the plot shows the volume over time, the running nadir (the lowest volume so far)
-   and a progression threshold at nadir × (1 + `--progression-threshold`), 40 % by default, following RANO-BM.
-   Visits above the threshold are flagged.
-
-**Usage**
-
-```bash
-# Track tumors (or edit and run scripts/run_tumor_tracking.sh)
-python utils/tumor_tracking.py \
-    --seg-dir /path/to/patient01 \
-    --output-csv results/patient01_tumor_volumes.csv \
-    --save-cc-maps
-
-# Plot volume over time for each tracked tumor
-python utils/plot_tumor_volume.py --input-csv results/patient01_tumor_volumes.csv
-```
-
-**Output.** A long-format CSV with one row per tumor per timepoint: `patient_id`, `tumor_id`, `date`, `volume_mm3`,
-`volume_cm3`, voxel count, centroid and bounding box. With `--save-cc-maps`, a labeled NIfTI map of the components
-is also written for each timepoint. Run either script with `--help` to see all options.
-
-## Repository structure
-
-```
-trainers/                  custom nnU-Net trainers (copy into nnunetv2/training/nnUNetTrainer/)
-meta24_compute_metrics.py  ET/TC/WT segmentation metrics
-scores/                    per-case scores on the SBT test set and statistical test results
-notebooks/                 result analysis and statistical tests
-utils/                     statistical tests and longitudinal tracking tools
-scripts/                   environment setup and wrapper scripts
-img/                       figures
-```
+Pretrained weights are not released yet.
+Tools for tracking tumor volume across follow-up scans are described in [`utils/README.md`](utils/README.md#longitudinal-tumor-tracking).
 
 ## Citation
 
-If you use this code, please cite:
+M. S. K. Luu, B. N. Tuchinov, V. Suvorov, R. M. Kenzhin, E. V. Amelina, A. Yu. Letyagin. Transfer Learning Approaches for Brain Metastases Screenings. *Biomedicines* 12(11):2561, 2024. [doi:10.3390/biomedicines12112561](https://doi.org/10.3390/biomedicines12112561)
 
 ```bibtex
 @article{luu_transfer_2024,
@@ -240,10 +146,8 @@ If you use this code, please cite:
 }
 ```
 
-This work builds on [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) (Isensee et al., *Nature Methods*, 2021)
-and [MONAI](https://monai.io/). Please cite them as well.
+GitHub's "Cite this repository" button uses [`CITATION.cff`](CITATION.cff). Please also cite [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) (Isensee et al., *Nature Methods*, 2021) and [MONAI](https://monai.io/).
 
 ## License
 
-The code in this repository is released under the [MIT License](LICENSE).
-nnU-Net is licensed separately under Apache 2.0. The BraTS data are subject to the challenge's terms of use.
+The code is released under the [MIT License](LICENSE). nnU-Net (Apache 2.0) and the BraTS data keep their own licenses and terms of use.
