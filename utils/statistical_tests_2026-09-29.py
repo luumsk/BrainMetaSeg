@@ -1,6 +1,6 @@
 """Paired statistical tests on the per-case scores recomputed on 2026-09-29.
 
-The scores in scores/*_2026-09-29.csv were recomputed with meta24_compute_metrics.py
+The scores in scores/*_2026-09-29.csv were recomputed with compute_metrics.py
 from the predictions in nnUNet_predictions/Dataset222_SBT/*_preds. All models are
 evaluated on the same 10 SBT test cases, so the tests are paired (Wilcoxon signed-rank).
 

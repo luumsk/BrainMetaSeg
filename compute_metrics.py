@@ -11,7 +11,7 @@ from tqdm import tqdm
 
 def parse_args() -> Namespace:
     parser = ArgumentParser(
-        prog='meta24_compute_metrics.py',
+        prog='compute_metrics.py',
         description=(
             'Compute segmentation metrics for META24 predictions '
             + 'and store as csv'

@@ -41,12 +41,27 @@ These numbers come from a later re-evaluation, also reported in the author's dis
 
 </details>
 
+## Comparison with related work
+
+Earlier models on Russian clinical data were trained from scratch on large in-house sets. Transfer studies for brain tumors used European, US or public data.
+This work tests whether pretraining on public data helps a small Russian clinical dataset.
+
+| Work | Tumor | Pretrained on | Target data | vs scratch | Lesion detection | Expert review |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Shirokikh et al. (2021)](https://arxiv.org/abs/2108.09535) | Metastases, meningioma, schwannoma | — | Private · Moscow, Russia | — | ✅ | ✅ |
+| [Huang et al. (2024)](https://github.com/YixingHuang/DeepMedicPytorch) | Metastases | Private · Erlangen, Germany | Private · Zurich; public · Stanford | ✅ | ✅ | ❌ |
+| [Tabassum et al. (2025)](https://doi.org/10.1038/s41598-025-20957-z) | Metastases, meningioma | Public · BraTS 2020 glioma | Public · BraTS 2023 | ❌ | ❌ | ❌ |
+| [Boyd et al. (2023)](https://doi.org/10.1101/2023.06.29.23292048) | Pediatric low-grade glioma | Public · BraTS 2021 adult glioma | Consortium · CBTN | ✅ | ❌ | ✅ |
+| **This work** | **Metastases** | **Public · BraTS-METS 2024** | **Private · Novosibirsk, Russia** | ✅ | ✅ | ✅ |
+
+✅ studied, ❌ not studied, — not applicable (no pretraining). Target data is what the model is trained or fine-tuned on for the final test.
+
 ## Repository layout
 
 | Folder | Contents |
 | --- | --- |
 | [`trainers/`](trainers/) | Custom nnU-Net trainers (three configurations) |
-| [`meta24_compute_metrics.py`](meta24_compute_metrics.py) | DSC, HD95, sensitivity for ET/TC/WT |
+| [`compute_metrics.py`](compute_metrics.py) | DSC, HD95, sensitivity for ET/TC/WT |
 | [`scores/`](scores/) | Per-patient test scores and test results |
 | [`utils/`](utils/README.md) | Statistical tests, longitudinal tracking tools |
 | [`notebooks/`](notebooks/) | Result analysis from the paper |
@@ -108,7 +123,7 @@ nnUNetv2_train 222 3d_fullres FOLD -tr TRAINER
 nnUNetv2_predict -i /path/to/imagesTs -o /path/to/predictions -d 222 -c 3d_fullres -f 0 1 2 3 4 -tr TRAINER
 
 # 6. Score the predictions (prediction and reference must share a filename)
-python meta24_compute_metrics.py --pr /path/to/predictions --gt /path/to/labelsTs --out scores.csv
+python compute_metrics.py --pr /path/to/predictions --gt /path/to/labelsTs --out scores.csv
 
 # 7. Paired tests on the per-patient scores
 python utils/statistical_tests_2026-09-29.py --scores-dir scores --suffix _2026-09-29
@@ -119,7 +134,7 @@ python utils/lesion_detection_bootstrap.py
 
 | Result | Script | Output |
 | --- | --- | --- |
-| Per-patient DSC, HD95, sensitivity | `meta24_compute_metrics.py` | [`scores/scores_*_2026-09-29.csv`](scores/) |
+| Per-patient DSC, HD95, sensitivity | `compute_metrics.py` | [`scores/scores_*_2026-09-29.csv`](scores/) |
 | Scores table and p-values | `utils/statistical_tests_2026-09-29.py` | [`scores/statistical_tests_2026-09-29.csv`](scores/statistical_tests_2026-09-29.csv) |
 | Lesions detected, bootstrap CI | `utils/lesion_detection_bootstrap.py` | printed to the console |
 | Results of the original paper | [`notebooks/`](notebooks/) | [`scores/scores_*.csv`](scores/) |
