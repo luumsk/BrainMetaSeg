@@ -173,3 +173,6 @@ img/teaser/_cfig/
 analyses/logs/
 analyses/results/*.npz
 analyses/results/fp_qc_*.png
+
+# Zenodo weights package (temporary, uploaded to Zenodo)
+zenodo_upload/
