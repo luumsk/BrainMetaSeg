@@ -21,30 +21,20 @@ Panel 3: share of tumor-core lesions detected in 10 held-out local patients, poo
 - **Edema does not benefit.** The whole-tumor region, which is dominated by edema, is segmented about equally well with or without pretraining.
 - **Small, scattered metastases are still missed.** In an expert review, fine-tuned models missed some small lesions even in cases with high overlap scores, so a high Dice does not mean a complete screening.
 
-<details>
-<summary>Scores on the 10 local test patients (mean ± std over patients, three configurations averaged)</summary>
-
-| Metric | Region | Fine-tuned | Scratch | FT better | p (Holm) |
-| --- | --- | --- | --- | --- | --- |
-| DSC ↑ | ET | 0.905 ± 0.060 | 0.899 ± 0.061 | 8/10 | 0.059 |
-| | TC | 0.938 ± 0.068 | 0.930 ± 0.066 | 8/10 | 0.059 |
-| | WT | 0.921 ± 0.042 | 0.917 ± 0.043 | 7/10 | 0.290 |
-| HD95 (mm) ↓ | ET | 2.66 ± 2.10 | 3.76 ± 3.38 | 9/10 | 0.059 |
-| | TC | 1.89 ± 1.91 | 4.56 ± 3.77 | 9/10 | **0.018** |
-| | WT | 3.02 ± 2.24 | 2.94 ± 2.08 | 5/10 | 0.500 |
-| Sensitivity ↑ | ET | 0.907 ± 0.090 | 0.894 ± 0.096 | 8/10 | **0.048** |
-| | TC | 0.919 ± 0.106 | 0.903 ± 0.111 | 9/10 | **0.039** |
-| | WT | 0.881 ± 0.071 | 0.874 ± 0.077 | 7/10 | 0.290 |
-
-One-sided paired Wilcoxon signed-rank test, Holm-corrected over the nine comparisons. Tumor-core lesions (≥ 20 mm³) detected: 88 of 99 fine-tuned vs 78 scratch (patient-level bootstrap 95% CI of the difference: 0 to +24; the gain comes from 2 of the 10 patients).
-These numbers come from a later re-evaluation, also reported in the author's dissertation; the paper reports the original evaluation, where the gain was not statistically significant.
-
-</details>
+Detailed scores and p-values are in [`scores/statistical_tests_2026-09-29.csv`](scores/statistical_tests_2026-09-29.csv). They come from a later re-evaluation; the paper reports the original evaluation, where the gain was not statistically significant.
 
 ## Comparison with related work
 
 Earlier models on Russian clinical data were trained from scratch on large in-house sets. Transfer studies for brain tumors used European, US or public data.
-This work tests whether pretraining on public data helps a small Russian clinical dataset.
+This work is the first test of transfer from public metastasis data to a small Russian clinical dataset (26 training scans).
+
+What this work adds is the setting and a fuller check, not higher scores:
+
+- **New setting:** public metastasis data transferred to a small Russian clinical dataset.
+- **Matched pretraining:** pretrained on metastases, not on glioma.
+- **Fuller check:** the only work in the table that compares with training from scratch, counts detected lesions and has experts review the outputs.
+
+The scores cannot be compared across rows, because each work tests on different data. The gain over training from scratch is small and comes from 10 test patients.
 
 | Work | Tumor | Pretrained on | Target data | vs scratch | Lesion detection | Expert review |
 | --- | --- | --- | --- | --- | --- | --- |
