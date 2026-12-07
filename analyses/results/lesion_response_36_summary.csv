@@ -1,0 +1,25 @@
+cases,region,config,setting,n_lesions,detected,n_with_prob,no_response,median_max_prob,n_cases,spurious,cases_with_spurious,mean_case_dice
+test (10),TC,segresnet,finetune,33,29,0,0,,10,0,0,0.9231173222817276
+test (10),TC,segresnet,pretrained,33,32,33,1,1.0,10,71,10,0.7629524988420787
+test (10),TC,tverskybce,finetune,33,31,33,2,1.0,10,0,0,0.9548612842583296
+test (10),TC,tverskybce,pretrained,33,33,33,0,1.0,10,272,10,0.6702254928219873
+test (10),WT,segresnet,finetune,33,25,0,0,,10,1,1,0.9070157547624321
+test (10),WT,segresnet,pretrained,33,29,33,4,1.0,10,95,10,0.7098589251597613
+test (10),WT,tverskybce,finetune,33,27,33,6,1.0,10,1,1,0.9425755666250369
+test (10),WT,tverskybce,pretrained,33,30,33,3,1.0,10,310,10,0.5447164387239187
+train_oof (26),TC,segresnet,finetune,76,74,0,0,,26,3,2,0.9195670971128617
+train_oof (26),TC,segresnet,pretrained,76,75,76,1,1.0,26,217,26,0.6457549508054738
+train_oof (26),TC,tverskybce,finetune,76,72,0,0,,26,7,4,0.9176659474979506
+train_oof (26),TC,tverskybce,pretrained,76,76,76,0,1.0,26,764,26,0.591228192680298
+train_oof (26),WT,segresnet,finetune,72,65,0,0,,26,7,5,0.9192870737506684
+train_oof (26),WT,segresnet,pretrained,72,68,72,3,1.0,26,253,26,0.603347012023555
+train_oof (26),WT,tverskybce,finetune,72,65,0,0,,26,18,8,0.9009931952304234
+train_oof (26),WT,tverskybce,pretrained,72,69,72,1,1.0,26,843,26,0.43884851723369234
+all (36),TC,segresnet,finetune,109,103,0,0,,36,3,2,0.92055327077088
+all (36),TC,segresnet,pretrained,109,107,109,2,1.0,36,288,36,0.6783098252600863
+all (36),TC,tverskybce,finetune,109,103,33,2,1.0,36,7,4,0.9279979854869447
+all (36),TC,tverskybce,pretrained,109,109,109,0,1.0,36,1036,36,0.6131718871641006
+all (36),WT,segresnet,finetune,105,90,0,0,,36,8,6,0.9158783740317139
+all (36),WT,segresnet,pretrained,105,97,105,7,1.0,36,348,36,0.6329336545613901
+all (36),WT,tverskybce,finetune,105,92,33,6,1.0,36,19,9,0.9125438539511495
+all (36),WT,tverskybce,pretrained,105,99,105,4,1.0,36,1153,36,0.4682562732031996

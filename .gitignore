@@ -169,3 +169,7 @@ templates/
 nnunetv2/
 # figure render scratch
 img/teaser/_cfig/
+# analysis outputs that are large or regenerable
+analyses/logs/
+analyses/results/*.npz
+analyses/results/fp_qc_*.png

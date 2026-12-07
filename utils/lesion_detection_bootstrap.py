@@ -1,13 +1,13 @@
 """Lesion-level detection of fine-tuned vs scratch-trained models, with a
 patient-level bootstrap.
 
-Lesions follow the dissertation protocol: the reference and predicted masks of
+Lesion definition: the reference and predicted masks of
 a region (TC = labels 1 and 3, WT = labels 1-3) are split into 26-connected
 components and components smaller than 20 mm^3 are discarded. A reference
 lesion is detected if it overlaps any predicted voxel of the region (the size
 filter is not applied to the prediction for this test), and a predicted
 component of at least 20 mm^3 that overlaps no reference lesion is spurious.
-This reproduces Table tab:lesion_detection of the dissertation.
+This gives the lesion counts in the README (88 of 99 vs 78).
 
 For each configuration (default nnU-Net, TverskyBCE, SegResNet) and region,
 the script counts detected and spurious lesions for the fine-tuned and the
@@ -25,7 +25,7 @@ import nibabel as nib
 import numpy as np
 from scipy import ndimage
 
-ROOT = "/Volumes/BACH2TB/Tunka"
+ROOT = os.environ["BRAINMETASEG_DATA"]  # holds nnUNet_raw, nnUNet_predictions
 LABELS = f"{ROOT}/nnUNet_raw/Dataset222_SBT/labelsTs"
 PREDS = f"{ROOT}/nnUNet_predictions/Dataset222_SBT"
 CONFIGS = ["default", "tverskybce", "segresnet"]

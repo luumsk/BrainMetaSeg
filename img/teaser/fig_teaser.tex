@@ -5,7 +5,7 @@
 % REMEMBER: (1) 652 public scans vs 26 local scans; (2) pretrain -> fine-tune vs scratch, same
 %           configs and data; (3) fine-tuned models find more lesions, mostly the small ones.
 % SOURCE: dataset sizes = README (BraTS-METS 2024 training cases 652; SBT training cases 26; 10 test).
-%         bars = analyses_2026-11/results/lesion_response_tc_by_size.csv (TC, 26-connected, >=20 mm^3),
+%         bars = analyses/results/lesion_response_tc_by_size.csv (TC, 26-connected, >=20 mm^3),
 %         detected / reference lesions summed over default, tverskybce, segresnet (finetune vs scratch):
 %         20-100 mm^3 13/24 vs 8/24; 100-1000 mm^3 33/33 vs 28/33; >1000 mm^3 42/42 vs 42/42.
 %         Unique reference lesions per bin: 8, 11, 14 (33 in total). Overall 88/99 vs 78/99;

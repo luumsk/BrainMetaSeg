@@ -17,7 +17,8 @@ Panel 3: share of tumor-core lesions detected in 10 held-out local patients, poo
 ## Main findings
 
 - **Pretraining on public data helps when local data is scarce.** Fine-tuned models beat the same models trained from scratch in most test patients and on most metrics. The gains are small, but they mostly point the same way across the three configurations.
-- **The gain comes from detection, not from better outlines.** Large lesions are found either way. Pretrained models find more of the small tumor-core lesions that scratch-trained models miss. Missing a lesion also inflates the boundary distance (HD95), which is where fine-tuning helps most.
+- **Compared with training from scratch, the gain comes from detection, not from better outlines.** Large lesions are found either way. Pretrained models find more of the small tumor-core lesions that scratch-trained models miss. Missing a lesion also inflates the boundary distance (HD95), which is where fine-tuning helps most.
+- **Compared with using the public model as it is, fine-tuning mainly removes false alarms.** The pretrained model alone already finds nearly every lesion on the local scans, but it also marks many false lesions inside the brain. Fine-tuning on 26 local scans removes them and loses a few small true lesions.
 - **Edema does not benefit.** The whole-tumor region, which is dominated by edema, is segmented about equally well with or without pretraining.
 - **Small, scattered metastases are still missed.** In an expert review, fine-tuned models missed some small lesions even in cases with high overlap scores, so a high Dice does not mean a complete screening.
 
@@ -54,6 +55,7 @@ The scores cannot be compared across rows, because each work tests on different 
 | [`compute_metrics.py`](compute_metrics.py) | DSC, HD95, sensitivity for ET/TC/WT |
 | [`scores/`](scores/) | Per-patient test scores and test results |
 | [`utils/`](utils/README.md) | Statistical tests, longitudinal tracking tools |
+| [`analyses/`](analyses/README.md) | Lesion-level and representation analyses |
 | [`notebooks/`](notebooks/) | Result analysis from the paper |
 | [`scripts/`](scripts/) | nnU-Net path setup, wrapper scripts |
 | [`img/`](img/) | Teaser source (TikZ) and figures |
@@ -66,6 +68,7 @@ The datasets are not redistributed.
 
 Both need T1W, T1C, T2W and FLAIR in the [nnU-Net raw format](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/dataset_format.md), with labels 1 = necrotic/non-enhancing core, 2 = edema, 3 = enhancing tumor, and the ET, TC and WT regions defined in `dataset.json` ([region-based training](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/region_based_training.md)).
 [`scripts/setvars.sh`](scripts/setvars.sh) sets `nnUNet_raw`, `nnUNet_preprocessed` and `nnUNet_results`.
+The lesion-level scripts read `BRAINMETASEG_DATA`, the folder that holds `nnUNet_raw`, `nnUNet_results` and `nnUNet_predictions`.
 
 ## Installation
 
@@ -118,7 +121,8 @@ python compute_metrics.py --pr /path/to/predictions --gt /path/to/labelsTs --out
 # 7. Paired tests on the per-patient scores
 python utils/statistical_tests_2026-09-29.py --scores-dir scores --suffix _2026-09-29
 
-# 8. Lesion detection counts and bootstrap (set the data paths at the top of the script)
+# 8. Lesion detection counts and bootstrap
+export BRAINMETASEG_DATA=/path/to/data
 python utils/lesion_detection_bootstrap.py
 ```
 
@@ -127,6 +131,7 @@ python utils/lesion_detection_bootstrap.py
 | Per-patient DSC, HD95, sensitivity | `compute_metrics.py` | [`scores/scores_*_2026-09-29.csv`](scores/) |
 | Scores table and p-values | `utils/statistical_tests_2026-09-29.py` | [`scores/statistical_tests_2026-09-29.csv`](scores/statistical_tests_2026-09-29.csv) |
 | Lesions detected, bootstrap CI | `utils/lesion_detection_bootstrap.py` | printed to the console |
+| Public model alone vs fine-tuned, by lesion | [`analyses/scripts/lesion_response.py`](analyses/scripts/lesion_response.py) | [`analyses/results/lesion_response_summary.csv`](analyses/results/lesion_response_summary.csv) |
 | Results of the original paper | [`notebooks/`](notebooks/) | [`scores/scores_*.csv`](scores/) |
 | Teaser figure | [`img/teaser/build_teaser.sh`](img/teaser/build_teaser.sh) | `img/teaser/fig_teaser.{pdf,svg,png}` |
 

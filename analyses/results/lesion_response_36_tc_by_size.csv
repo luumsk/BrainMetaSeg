@@ -1,0 +1,25 @@
+split,config,setting,size_bin,n,detected,n_with_prob,no_response
+test,segresnet,finetune,20-100 mm3,8,4,0,0
+test,segresnet,finetune,100-1000 mm3,11,11,0,0
+test,segresnet,finetune,>1000 mm3,14,14,0,0
+test,segresnet,pretrained,20-100 mm3,8,7,8,1
+test,segresnet,pretrained,100-1000 mm3,11,11,11,0
+test,segresnet,pretrained,>1000 mm3,14,14,14,0
+test,tverskybce,finetune,20-100 mm3,8,6,8,2
+test,tverskybce,finetune,100-1000 mm3,11,11,11,0
+test,tverskybce,finetune,>1000 mm3,14,14,14,0
+test,tverskybce,pretrained,20-100 mm3,8,8,8,0
+test,tverskybce,pretrained,100-1000 mm3,11,11,11,0
+test,tverskybce,pretrained,>1000 mm3,14,14,14,0
+train_oof,segresnet,finetune,20-100 mm3,16,15,0,0
+train_oof,segresnet,finetune,100-1000 mm3,20,19,0,0
+train_oof,segresnet,finetune,>1000 mm3,40,40,0,0
+train_oof,segresnet,pretrained,20-100 mm3,16,15,16,1
+train_oof,segresnet,pretrained,100-1000 mm3,20,20,20,0
+train_oof,segresnet,pretrained,>1000 mm3,40,40,40,0
+train_oof,tverskybce,finetune,20-100 mm3,16,13,0,0
+train_oof,tverskybce,finetune,100-1000 mm3,20,19,0,0
+train_oof,tverskybce,finetune,>1000 mm3,40,40,0,0
+train_oof,tverskybce,pretrained,20-100 mm3,16,16,16,0
+train_oof,tverskybce,pretrained,100-1000 mm3,20,20,20,0
+train_oof,tverskybce,pretrained,>1000 mm3,40,40,40,0
