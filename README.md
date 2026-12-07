@@ -8,11 +8,11 @@
 Code for training nnU-Net models on brain metastasis MRI: pretrained on public BraTS Metastasis 2024 scans, then fine-tuned on a small clinical dataset, and compared with the same models trained from scratch.
 
 <p align="center">
-  <img src="img/teaser/fig_teaser.png" width="100%" alt="Three panels: 652 public scans against 26 local scans; each model is either pretrained on the public scans and fine-tuned on the local ones, or trained from scratch on the local ones; the fine-tuned models detect more tumor-core lesions, mostly the small ones.">
+  <img src="img/teaser/fig_teaser.png" width="100%" alt="Two setup panels and two result panels: 652 public scans against 26 local scans; each model is pretrained on the public scans and fine-tuned on the local ones, trained from scratch on the local ones, or used as is; the fine-tuned models detect more tumor-core lesions than scratch-trained ones, mostly small ones, and have none of the 343 false lesions of the public model used as is.">
 </p>
 
-**Pretraining on 652 public scans helps models trained on only 26 local scans find more lesions, mostly small ones.**
-Panel 3: share of tumor-core lesions detected in 10 held-out local patients, pooled over three model configurations (blue: fine-tuned, grey: from scratch).
+**Fine-tuning a public model on only 26 local scans finds more lesions than training from scratch, and removes the false alarms of the public model used as is.**
+*More lesions found*: share of tumor-core lesions detected in 10 held-out local patients, pooled over three model configurations (blue: fine-tuned, grey: from scratch). *Fewer false alarms*: tumor-core lesions found and false lesions, summed over the two configurations also run as is.
 
 ## Main findings
 

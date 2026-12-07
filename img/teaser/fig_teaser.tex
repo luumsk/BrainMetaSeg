@@ -1,27 +1,34 @@
 % MESSAGE: A model pretrained on a large public multi-centre dataset transfers to a small local
 %          clinical dataset: fine-tuned on only 26 local scans, it detects more lesions than the
-%          same model trained from scratch on those 26 scans.
+%          same model trained from scratch, and it drops the false alarms of the public model used as is.
 % READER QUESTION: Does knowledge from public data transfer when the local dataset is tiny?
 % REMEMBER: (1) 652 public scans vs 26 local scans; (2) pretrain -> fine-tune vs scratch, same
-%           configs and data; (3) fine-tuned models find more lesions, mostly the small ones.
+%           configs and data; (3) fine-tuned models find more lesions, mostly the small ones;
+%           (4) the public model alone finds lesions but raises many false alarms; fine-tuning removes them.
 % SOURCE: dataset sizes = README (BraTS-METS 2024 training cases 652; SBT training cases 26; 10 test).
 %         bars = analyses/results/lesion_response_tc_by_size.csv (TC, 26-connected, >=20 mm^3),
 %         detected / reference lesions summed over default, tverskybce, segresnet (finetune vs scratch):
 %         20-100 mm^3 13/24 vs 8/24; 100-1000 mm^3 33/33 vs 28/33; >1000 mm^3 42/42 vs 42/42.
 %         Unique reference lesions per bin: 8, 11, 14 (33 in total). Overall 88/99 vs 78/99;
 %         bootstrap over patients (utils/lesion_detection_bootstrap.py): FT-SC = +10, 95% CI [0, +24].
+%         panel 4 = analyses/results/lesion_response_summary.csv, TC, summed over tverskybce and
+%         segresnet (the only configs run as is): found / false lesions
+%         as is (pretrained) 33+32 = 65/66, 272+71 = 343; FT 31+29 = 60/66, 0+0 = 0; SC 27+25 = 52/66, 1+1 = 2.
 \begin{tikzpicture}[cf/figure]
   \providecolor{cfLocal}{HTML}{E69F00}
   \def\ph{50mm}
   \def\ax{0mm}\def\aw{47mm}
   \def\bx{52mm}\def\bw{64mm}
   \def\cx{121mm}\def\cw{54mm}
+  \def\dx{177mm}\def\dw{56mm}
   \node[cf/group, inner sep=0pt, minimum width=\aw, minimum height=\ph, anchor=south west] (pA) at (\ax,0) {};
   \node[cf/group, inner sep=0pt, minimum width=\bw, minimum height=\ph, anchor=south west] (pB) at (\bx,0) {};
   \node[cf/group, inner sep=0pt, minimum width=\cw, minimum height=\ph, anchor=south west] (pC) at (\cx,0) {};
-  \node[cf/title, anchor=north west] at ($(pA.north west)+(1.8mm,-1.8mm)$) {\cfstepnum{1} Small local data};
-  \node[cf/title, anchor=north west] at ($(pB.north west)+(1.8mm,-1.8mm)$) {\cfstepnum{2} Transfer};
-  \node[cf/title, anchor=north west] at ($(pC.north west)+(1.8mm,-1.8mm)$) {\cfstepnum{3} More lesions found};
+  \node[cf/group, inner sep=0pt, minimum width=\dw, minimum height=\ph, anchor=south west] (pD) at (\dx,0) {};
+  \node[cf/title, anchor=north west] at ($(pA.north west)+(1.8mm,-1.8mm)$) {Small local data};
+  \node[cf/title, anchor=north west] at ($(pB.north west)+(1.8mm,-1.8mm)$) {Transfer};
+  \node[cf/title, anchor=north west] at ($(pC.north west)+(1.8mm,-1.8mm)$) {More lesions found};
+  \node[cf/title, anchor=north west] at ($(pD.north west)+(1.8mm,-1.8mm)$) {Fewer false alarms};
 
   % ---------------- (1) one square per training scan ----------------
   \def\pitch{1.05}\def\sq{0.82}
@@ -42,7 +49,7 @@
 
   % ---------------- (2) pretrain + fine-tune vs scratch ----------------
   \coordinate (rowT) at ($(pB.north west)+(0,-18mm)$);
-  \coordinate (rowB) at ($(pB.north west)+(0,-34mm)$);
+  \coordinate (rowB) at ($(pB.north west)+(0,-36mm)$);
   \tikzset{lane/.style={minimum width=21mm, text width=19mm, font=\cfNoteFont}}
   \node[cf/fixed, lane] (pre) at ($(rowT)+(13mm,0)$) {pretrain\\652 public};
   \node[cf/ours, lane, font=\cfNoteFont\bfseries] (ft) at ($(rowT)+(42mm,0)$) {fine-tune\\26 local};
@@ -50,6 +57,8 @@
   \node[cf/base, lane] (sc) at ($(rowB)+(42mm,0)$) {from scratch\\26 local};
   \node[cf/note] (rnd) at (pre |- sc) {random init};
   \draw[cf/flow] (rnd) -- (sc);
+  \node[cf/tag=cfInk] (asis) at ($(pre.south)+(0,-5.2mm)$) {as is};
+  \draw[cf/flow, dashed] (pre.south) -- (asis.north);
   \node[cf/tag=cfOurs, anchor=west] at ($(ft.east)+(1.2mm,0)$) {FT};
   \node[cf/tag=cfBase, anchor=west] at ($(sc.east)+(1.2mm,0)$) {SC};
   \node[cf/note, anchor=south] at ($(pB.south)+(0,1.5mm)$) {3 nnU-Net configs $\cdot$ 10 local test patients};
@@ -69,6 +78,24 @@
     }
   \end{scope}
   \node[cf/note, anchor=south] at ($(pC.south)+(0,1.2mm)$) {lesion size (mm$^3$)};
+
+  % ---------------- (4) measured: found vs false tumor-core lesions ----------------
+  \begin{scope}[shift={($(pD.north west)+(0,0)$)}, x=1mm, y=1mm]
+    \node[cf/note, anchor=base] at (21,-14.5) {found (of 66)};
+    \node[cf/note, anchor=base] at (44,-14.5) {false};
+    \foreach \y/\tagc/\tagt/\fn/\fp/\barc in {-20/cfInk/{as is}/65/343/cfInk!55, -29/cfOurs/FT/60/0/cfOurs, -38/cfBase/SC/52/2/cfBase!40}{
+      \node[cf/tag=\tagc, anchor=west, minimum width=9mm, align=center] at (2.5,\y) {\tagt};
+      \pgfmathsetmacro{\wf}{\fn/66*15}
+      \fill[\barc] (13.5,\y-2) rectangle ++(\wf,4);
+      \node[font=\cfNoteFont, text=cfInk, anchor=west, inner sep=0.8pt] at (13.5+\wf,\y) {\fn};
+      \pgfmathsetmacro{\wp}{\fp/343*9}
+      \ifnum\fp>0 \fill[cfBad] (38,\y-2) rectangle ++(\wp,4); \fi
+      \node[font=\cfNoteFont\bfseries, text=cfBad, anchor=west, inner sep=0.8pt] at (38+\wp,\y) {\fp};
+    }
+    \draw[cfLine, line width=0.5pt] (13.5,-42.5) -- (13.5,-15.5);
+    \draw[cfLine, line width=0.5pt] (38,-42.5) -- (38,-15.5);
+  \end{scope}
+  \node[cf/note, anchor=south] at ($(pD.south)+(0,1.2mm)$) {TverskyBCE + SegResNet};
 
   % ---------------- reading-order arrows ----------------
   \draw[-{Stealth[length=2.6mm,width=2.4mm]}, line width=1.3pt, cfLine] ($(pA.east)+(0.6mm,0)$) -- ($(pB.west)+(-0.6mm,0)$);
