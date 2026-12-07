@@ -4,6 +4,10 @@ title: "BrainMetaSeg: Transfer learning approaches for brain metastases screenin
 type: software
 license: MIT
 repository-code: "https://github.com/luumsk/BrainMetaSeg"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24947439"
+    description: "Trained model weights (Zenodo)"
 authors:
   - family-names: Luu
     given-names: Minh Sao Khue
