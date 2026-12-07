@@ -2,6 +2,7 @@
 
 [![Biomedicines-2024](https://img.shields.io/badge/Biomedicines-2024-blue)](https://doi.org/10.3390/biomedicines12112561)
 [![DOI](https://img.shields.io/badge/DOI-10.3390%2Fbiomedicines12112561-blue)](https://doi.org/10.3390/biomedicines12112561)
+[![Weights](https://img.shields.io/badge/Weights-10.5281%2Fzenodo.24947439-1682D4)](https://doi.org/10.5281/zenodo.24947439)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 ![Python 3.10](https://img.shields.io/badge/Python-3.10-3776AB)
 
@@ -135,8 +136,31 @@ python utils/lesion_detection_bootstrap.py
 | Results of the original paper | [`notebooks/`](notebooks/) | [`scores/scores_*.csv`](scores/) |
 | Teaser figure | [`img/teaser/build_teaser.sh`](img/teaser/build_teaser.sh) | `img/teaser/fig_teaser.{pdf,svg,png}` |
 
-Pretrained weights are not released yet.
 Tools for tracking tumor volume across follow-up scans are described in [`utils/README.md`](utils/README.md#longitudinal-tumor-tracking).
+
+## Pretrained weights
+
+The trained models are on Zenodo: [doi:10.5281/zenodo.24947439](https://doi.org/10.5281/zenodo.24947439). There is one zip per model in the nnU-Net v2 results layout. Checkpoints have no optimizer state, so they work for inference and as pretrained weights but cannot resume training.
+
+| File | Trained on | Trainer | Plans | Folds | Epochs |
+| --- | --- | --- | --- | --- | --- |
+| `BraTSMETS_pretrained_TverskyBCE.zip` | BraTS-METS, all 652 cases | `nnUNetTrainer_TverskyBCE` | `nnUNetPlans_aligned` | all | 200 |
+| `BraTSMETS_pretrained_SegResNet.zip` | BraTS-METS, all 652 cases | `nnUNetTrainerSegResNet` | `nnUnetPlansPretraining` | all | 200 |
+| `BraTSMETS_5fold_TverskyBCE.zip` | BraTS-METS, 5-fold CV | `nnUNetTrainer_TverskyBCE` | `nnUNetPlans` | 0–4 | 500 |
+| `BraTSMETS_5fold_SegResNet.zip` | BraTS-METS, 5-fold CV | `nnUNetTrainerSegResNet` | `nnUNetPlans` | 0–4 | 500 |
+| `SBT_finetuned_DefaultLoss.zip` | SBT, fine-tuned, 5-fold CV | `nnUNetTrainer_DefaultLoss` | `nnUNetPlans` | 0–4 | 100 |
+| `SBT_finetuned_TverskyBCE.zip` | SBT, fine-tuned, 5-fold CV | `nnUNetTrainer_TverskyBCE` | `nnUNetPlans` | 0–4 | 100 |
+| `SBT_finetuned_SegResNet.zip` | SBT, fine-tuned, 5-fold CV | `nnUNetTrainerSegResNet` | `nnUNetPlans` | 0–4 | 100 |
+
+The `BraTSMETS_pretrained_*` models are the starting points for fine-tuning. The models trained from scratch on SBT are not included. After installing the trainers (see [Installation](#installation)):
+
+```bash
+nnUNetv2_install_pretrained_model_from_zip SBT_finetuned_TverskyBCE.zip
+nnUNetv2_predict -i /path/to/images -o /path/to/predictions -d 222 -c 3d_fullres -f 0 1 2 3 4 \
+  -tr nnUNetTrainer_TverskyBCE -p nnUNetPlans -chk checkpoint_final.pth
+```
+
+`scripts/export_zenodo_weights.py` builds the zips from a local `nnUNet_results` folder. The models are for research only and are not medical devices.
 
 ## Citation
 
@@ -156,8 +180,8 @@ M. S. K. Luu, B. N. Tuchinov, V. Suvorov, R. M. Kenzhin, E. V. Amelina, A. Yu. L
 }
 ```
 
-GitHub's "Cite this repository" button uses [`CITATION.cff`](CITATION.cff). Please also cite [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) (Isensee et al., *Nature Methods*, 2021) and [MONAI](https://monai.io/).
+If you use the trained weights, please also cite the Zenodo record [doi:10.5281/zenodo.24947439](https://doi.org/10.5281/zenodo.24947439). GitHub's "Cite this repository" button uses [`CITATION.cff`](CITATION.cff). Please also cite [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) (Isensee et al., *Nature Methods*, 2021) and [MONAI](https://monai.io/).
 
 ## License
 
-The code is released under the [MIT License](LICENSE). nnU-Net (Apache 2.0) and the BraTS data keep their own licenses and terms of use.
+The code is released under the [MIT License](LICENSE). The trained weights on Zenodo are released under CC BY 4.0. nnU-Net (Apache 2.0) and the BraTS data keep their own licenses and terms of use.
