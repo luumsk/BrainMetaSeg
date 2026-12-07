@@ -2,7 +2,7 @@
 
 [![Biomedicines-2024](https://img.shields.io/badge/Biomedicines-2024-blue)](https://doi.org/10.3390/biomedicines12112561)
 [![DOI](https://img.shields.io/badge/DOI-10.3390%2Fbiomedicines12112561-blue)](https://doi.org/10.3390/biomedicines12112561)
-[![Weights](https://img.shields.io/badge/Weights-10.5281%2Fzenodo.24947439-1682D4)](https://doi.org/10.5281/zenodo.24947439)
+[![Weights DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24947439.svg)](https://doi.org/10.5281/zenodo.24947439)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 ![Python 3.10](https://img.shields.io/badge/Python-3.10-3776AB)
 
@@ -140,27 +140,13 @@ Tools for tracking tumor volume across follow-up scans are described in [`utils/
 
 ## Pretrained weights
 
-The trained models are on Zenodo: [doi:10.5281/zenodo.24947439](https://doi.org/10.5281/zenodo.24947439). There is one zip per model in the nnU-Net v2 results layout. Checkpoints have no optimizer state, so they work for inference and as pretrained weights but cannot resume training.
-
-| File | Trained on | Trainer | Plans | Folds | Epochs |
-| --- | --- | --- | --- | --- | --- |
-| `BraTSMETS_pretrained_TverskyBCE.zip` | BraTS-METS, all 652 cases | `nnUNetTrainer_TverskyBCE` | `nnUNetPlans_aligned` | all | 200 |
-| `BraTSMETS_pretrained_SegResNet.zip` | BraTS-METS, all 652 cases | `nnUNetTrainerSegResNet` | `nnUnetPlansPretraining` | all | 200 |
-| `BraTSMETS_5fold_TverskyBCE.zip` | BraTS-METS, 5-fold CV | `nnUNetTrainer_TverskyBCE` | `nnUNetPlans` | 0–4 | 500 |
-| `BraTSMETS_5fold_SegResNet.zip` | BraTS-METS, 5-fold CV | `nnUNetTrainerSegResNet` | `nnUNetPlans` | 0–4 | 500 |
-| `SBT_finetuned_DefaultLoss.zip` | SBT, fine-tuned, 5-fold CV | `nnUNetTrainer_DefaultLoss` | `nnUNetPlans` | 0–4 | 100 |
-| `SBT_finetuned_TverskyBCE.zip` | SBT, fine-tuned, 5-fold CV | `nnUNetTrainer_TverskyBCE` | `nnUNetPlans` | 0–4 | 100 |
-| `SBT_finetuned_SegResNet.zip` | SBT, fine-tuned, 5-fold CV | `nnUNetTrainerSegResNet` | `nnUNetPlans` | 0–4 | 100 |
-
-The `BraTSMETS_pretrained_*` models are the starting points for fine-tuning. The models trained from scratch on SBT are not included. After installing the trainers (see [Installation](#installation)):
+The trained models are on Zenodo ([doi:10.5281/zenodo.24947439](https://doi.org/10.5281/zenodo.24947439)), one zip per model; the record lists what each contains. With the trainers installed:
 
 ```bash
 nnUNetv2_install_pretrained_model_from_zip SBT_finetuned_TverskyBCE.zip
-nnUNetv2_predict -i /path/to/images -o /path/to/predictions -d 222 -c 3d_fullres -f 0 1 2 3 4 \
-  -tr nnUNetTrainer_TverskyBCE -p nnUNetPlans -chk checkpoint_final.pth
 ```
 
-`scripts/export_zenodo_weights.py` builds the zips from a local `nnUNet_results` folder. The models are for research only and are not medical devices.
+The zips were built with [`scripts/export_zenodo_weights.py`](scripts/export_zenodo_weights.py).
 
 ## Citation
 
