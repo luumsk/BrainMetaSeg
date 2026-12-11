@@ -30,9 +30,55 @@ import numpy as np
 import pandas as pd
 from scipy import ndimage
 
-from tumor_tracking import connectivity_structure, dice_score, extract_components
-
 logger = logging.getLogger("compute_seg_metrics")
+
+
+def connectivity_structure(connectivity: int) -> np.ndarray:
+    if connectivity == 6:
+        return ndimage.generate_binary_structure(3, 1)
+    if connectivity == 18:
+        return ndimage.generate_binary_structure(3, 2)
+    if connectivity == 26:
+        return np.ones((3, 3, 3), dtype=np.uint8)
+    raise ValueError(f"connectivity must be 6, 18, or 26. Got: {connectivity}")
+
+
+def extract_components(
+    mask: np.ndarray,
+    connectivity: int,
+    min_volume_mm3: float,
+    spacing: tuple[float, float, float],
+) -> tuple[np.ndarray, int]:
+    """Label connected tumor instances, drop tiny ones, renumber 1..k by descending volume."""
+    structure = connectivity_structure(connectivity)
+    raw_map, n_raw = ndimage.label(mask, structure=structure)
+    if n_raw == 0:
+        return raw_map.astype(np.int32), 0
+
+    voxel_vol = float(np.prod(spacing))
+    sizes = ndimage.sum_labels(mask, raw_map, index=np.arange(1, n_raw + 1))
+    volumes_mm3 = sizes * voxel_vol
+
+    keep_ids = np.where(volumes_mm3 >= min_volume_mm3)[0] + 1
+    if keep_ids.size == 0:
+        return np.zeros_like(raw_map, dtype=np.int32), 0
+
+    order = np.argsort(-volumes_mm3[keep_ids - 1])
+    ordered_old_ids = keep_ids[order]
+
+    remap = np.zeros(n_raw + 1, dtype=np.int32)
+    for new_id, old_id in enumerate(ordered_old_ids, start=1):
+        remap[old_id] = new_id
+
+    return remap[raw_map].astype(np.int32), int(ordered_old_ids.size)
+
+
+def dice_score(mask_a: np.ndarray, mask_b: np.ndarray) -> float:
+    size_sum = mask_a.sum() + mask_b.sum()
+    if size_sum == 0:
+        return 1.0
+    intersection = np.logical_and(mask_a, mask_b).sum()
+    return float(2.0 * intersection / size_sum)
 
 
 @dataclass
@@ -91,7 +137,7 @@ def to_binary_masks(
 
 
 # --------------------------------------------------------------------------
-# HD95 (Dice is reused as-is from tumor_tracking.dice_score)
+# HD95
 # --------------------------------------------------------------------------
 
 
