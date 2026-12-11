@@ -55,7 +55,7 @@ The scores cannot be compared across rows, because each work tests on different 
 | [`trainers/`](trainers/) | Custom nnU-Net trainers (three configurations) |
 | [`compute_metrics.py`](compute_metrics.py) | DSC, HD95, sensitivity for ET/TC/WT |
 | [`scores/`](scores/) | Per-patient test scores and test results |
-| [`utils/`](utils/README.md) | Statistical tests, longitudinal tracking tools |
+| [`utils/`](utils/README.md) | Statistical tests, segmentation metrics |
 | [`analyses/`](analyses/README.md) | Lesion-level and representation analyses |
 | [`notebooks/`](notebooks/) | Result analysis from the paper |
 | [`scripts/`](scripts/) | nnU-Net path setup, wrapper scripts |
@@ -136,7 +136,7 @@ python utils/lesion_detection_bootstrap.py
 | Results of the original paper | [`notebooks/`](notebooks/) | [`scores/scores_*.csv`](scores/) |
 | Teaser figure | [`img/teaser/build_teaser.sh`](img/teaser/build_teaser.sh) | `img/teaser/fig_teaser.{pdf,svg,png}` |
 
-Tools for tracking tumor volume across follow-up scans are described in [`utils/README.md`](utils/README.md#longitudinal-tumor-tracking).
+To track tumors and their volume across follow-up scans, see [brain-tumor-tracking](https://github.com/luumsk/brain-tumor-tracking).
 
 ## Pretrained weights
 
