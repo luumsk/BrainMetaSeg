@@ -176,3 +176,6 @@ analyses/results/fp_qc_*.png
 
 # Zenodo weights package (temporary, uploaded to Zenodo)
 zenodo_upload/
+
+# error-map figure shows patient scans
+img/case_error_maps.pdf
