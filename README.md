@@ -122,7 +122,10 @@ python compute_metrics.py --pr /path/to/predictions --gt /path/to/labelsTs --out
 # 7. Paired tests on the per-patient scores
 python utils/statistical_tests_2026-09-29.py --scores-dir scores --suffix _2026-09-29
 
-# 8. Lesion detection counts and bootstrap
+# 8. Per-case gain from fine-tuning (figure) and hardest test cases
+python utils/per_case_analysis_2026-09-29.py
+
+# 9. Lesion detection counts and bootstrap
 export BRAINMETASEG_DATA=/path/to/data
 python utils/lesion_detection_bootstrap.py
 ```
@@ -131,6 +134,7 @@ python utils/lesion_detection_bootstrap.py
 | --- | --- | --- |
 | Per-patient DSC, HD95, sensitivity | `compute_metrics.py` | [`scores/scores_*_2026-09-29.csv`](scores/) |
 | Scores table and p-values | `utils/statistical_tests_2026-09-29.py` | [`scores/statistical_tests_2026-09-29.csv`](scores/statistical_tests_2026-09-29.csv) |
+| Per-case gain from fine-tuning (figure), hardest test cases | `utils/per_case_analysis_2026-09-29.py` | [`img/ft_minus_scratch.pdf`](img/ft_minus_scratch.pdf), [`scores/worst_cases_2026-09-29.csv`](scores/worst_cases_2026-09-29.csv) |
 | Lesions detected, bootstrap CI | `utils/lesion_detection_bootstrap.py` | printed to the console |
 | Public model alone vs fine-tuned, by lesion | [`analyses/scripts/lesion_response.py`](analyses/scripts/lesion_response.py) | [`analyses/results/lesion_response_summary.csv`](analyses/results/lesion_response_summary.csv) |
 | Results of the original paper | [`notebooks/`](notebooks/) | [`scores/scores_*.csv`](scores/) |
